@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  server:
+    build: .
+    container_name: fl_server
+    ports:
+      - "5050:5050"
+    environment:
+      - PORT=5050
+      - FLASK_SECRET_KEY=${FLASK_SECRET_KEY:-ui_secret_prod_123}
+      - FLASK_API_TOKEN=${FLASK_API_TOKEN:-secure_api_token_456}
+      - FLASK_ADMIN_PASSWORD=${FLASK_ADMIN_PASSWORD:-admin123}
+    command: gunicorn --bind 0.0.0.0:5050 server.server:app
+
+  client1:
+    build: .
+    container_name: fl_client1
+    ports:
+      - "5051:5051"
+    environment:
+      - PORT=5051
+      - SERVER_URL=http://server:5050
+      - FLASK_SECRET_KEY=${FLASK_SECRET_KEY:-ui_secret_prod_123}
+      - FLASK_API_TOKEN=${FLASK_API_TOKEN:-secure_api_token_456}
+      - FLASK_ADMIN_PASSWORD=${FLASK_ADMIN_PASSWORD:-admin123}
+    command: gunicorn --bind 0.0.0.0:5051 client1.client:app
+    depends_on:
+      - server
+
+  client2:
+    build: .
+    container_name: fl_client2
+    ports:
+      - "5052:5052"
+    environment:
+      - PORT=5052
+      - SERVER_URL=http://server:5050
+      - FLASK_SECRET_KEY=${FLASK_SECRET_KEY:-ui_secret_prod_123}
+      - FLASK_API_TOKEN=${FLASK_API_TOKEN:-secure_api_token_456}
+      - FLASK_ADMIN_PASSWORD=${FLASK_ADMIN_PASSWORD:-admin123}
+    command: gunicorn --bind 0.0.0.0:5052 client2.client:app
+    depends_on:
+      - server
